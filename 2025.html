@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2025 命运的"选择"</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", "幼圆", Arial, sans-serif;
+        }
+        body {
+            /* 柔和米色背景，贴合校园清新氛围 */
+            background-color: #f9f7f3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        /* 标题样式 */
+        .title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-align: center;
+        }
+        /* 核心显示区域：圆角+柔和阴影，提升质感 */
+        .display-box {
+            width: 600px;
+            min-height: 220px;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            border: 2px solid #f0e9dc;
+        }
+        .display-text {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2d3748;
+            text-align: center;
+            line-height: 1.6;
+        }
+        /* 按钮组样式 */
+        .btn-group {
+            display: flex;
+            gap: 40px;
+        }
+        .control-btn {
+            width: 140px;
+            height: 56px;
+            border: none;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        /* 开始按钮：清新蓝，活力感 */
+        .start-btn {
+            background-color: #4096ff;
+        }
+        .start-btn:hover {
+            background-color: #3088ff;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(64, 150, 255, 0.3);
+        }
+        /* 暂停按钮：暖红，醒目且不刺眼 */
+        .pause-btn {
+            background-color: #e64340;
+        }
+        .pause-btn:hover {
+            background-color: #d53835;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(230, 67, 64, 0.3);
+        }
+        /* 禁用状态样式 */
+        .control-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        /* 响应式适配：小屏幕自动缩窄显示区域 */
+        @media (max-width: 650px) {
+            .display-box {
+                width: 90%;
+                min-height: 180px;
+                padding: 20px;
+            }
+            .display-text {
+                font-size: 18px;
+            }
+            .control-btn {
+                width: 120px;
+                height: 50px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 标题 -->
+    <div class="title">2025命运的"选择"</div>
+    
+    <!-- 显示随机选项的区域 -->
+    <div class="display-box">
+        <div id="result" class="display-text">点击「开始」抽取分享主题</div>
+    </div>
+
+    <!-- 控制按钮组 -->
+    <div class="btn-group">
+        <button id="startBtn" class="control-btn start-btn">开始</button>
+        <button id="pauseBtn" class="control-btn pause-btn" disabled>暂停</button>
+    </div>
+
+    <script>
+        // 修正后的完整选项列表（修正标点/年份错误，统一格式）
+        const options = [
+            "2025年听过最喜欢的歌曲",
+            "2025年的新网络热梗",
+            "2025年最喜欢的电影",
+            "2025年最喜欢的角色",
+            "2025年最喜欢的书",
+            "2025年看过最搞笑的视频",
+            "2025年学会的新技能",
+            "2025年戒掉了的坏习惯",
+            "2025年最满意的一件事",
+            "2025年尝试过的新事物",
+            "2025年最大的突破",
+            "2025年最有成就感的一件事是什么？",
+            "2025年参加的校园活动里，印象最深刻的是哪一个？",
+            "2025年最想感谢的老师／同学是谁？为什么想感谢他？",
+            "2025年吃到的最好吃的一道菜（家里做的／学校食堂的）是什么？",
+            "2025年学会的一句很有力量的话是什么？",
+            "2025年你最喜欢的一堂课是什么？",
+            "2025年你发现的一个自己的小优点是什么？",
+            "2025年你最想对自己说的一句总结的话是什么？",
+            "2025年你觉得自己进步最大的一个方面是什么？"
+        ];
+
+        // DOM元素获取
+        const resultDom = document.getElementById('result');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+
+        // 状态控制
+        let timer = null;
+        let isRunning = false;
+
+        // 开始随机切换逻辑
+        startBtn.addEventListener('click', () => {
+            isRunning = true;
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+
+            // 0.1秒切换一次（速度适中，演示效果好）
+            timer = setInterval(() => {
+                const randomIndex = Math.floor(Math.random() * options.length);
+                resultDom.textContent = options[randomIndex];
+            }, 100);
+        });
+
+        // 暂停随机切换逻辑
+        pauseBtn.addEventListener('click', () => {
+            isRunning = false;
+            clearInterval(timer);
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+        });
+
+        // 页面关闭时清理定时器（避免内存泄漏）
+        window.addEventListener('beforeunload', () => {
+            if (timer) clearInterval(timer);
+        });
+    </script>
+</body>
+</html>
